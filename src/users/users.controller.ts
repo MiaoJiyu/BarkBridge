@@ -27,6 +27,7 @@ export class UsersController {
   ) {}
 
   @Get('profile')
+  @Perms('api:profile:view')
   async profile(@CurrentUser('id') id: number) {
     const user = await this.usersService.findById(id)
     if (!user) throw new NotFoundException('用户不存在')

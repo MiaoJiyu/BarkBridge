@@ -66,13 +66,18 @@ export class PushService {
     }
 
     const contentType = dto.contentType || 'txt'
+    // 自动在内容前附加发送者用户名，便于接收方识别来源
+    const rawContent = dto.body || ''
+    const content = rawContent ? `${sender.username}\n${rawContent}` : sender.username
+    const sendBody = contentType === 'txt' ? content : undefined
+    const sendMarkdown = contentType === 'markdown' ? content : undefined
     const result = await this.proxy.send({
       baseUrl: server.baseUrl,
       pushKey: server.pushKey,
       title: dto.title,
       subtitle: dto.subtitle,
-      body: contentType === 'txt' ? dto.body : undefined,
-      markdown: contentType === 'markdown' ? dto.body : undefined,
+      body: sendBody,
+      markdown: sendMarkdown,
       advanced: dto.advanced || {},
     })
 
@@ -83,8 +88,8 @@ export class PushService {
       serverId: server.id,
       title: dto.title,
       subtitle: dto.subtitle,
-      body: contentType === 'txt' ? dto.body : undefined,
-      markdown: contentType === 'markdown' ? dto.body : undefined,
+      body: sendBody,
+      markdown: sendMarkdown,
       contentType,
       advancedParams: dto.advanced ?? undefined,
       responseCode: result.code || undefined,

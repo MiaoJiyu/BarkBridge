@@ -43,6 +43,12 @@ instance.interceptors.response.use(
       if (body.code === 200 || body.code === 201 || body.code === 205) {
         return body.data
       }
+      // 账户被锁定（紧急安全模式）：强制退出登录
+      if (body.code === 423) {
+        clearToken()
+        window.location.href = '/login?emergency=1'
+        return Promise.reject(new Error(body.message || '账户已锁定'))
+      }
       if (body.code === 401 && getRefresh() && !resp.config.url?.includes('/auth/refresh')) {
         return refreshThenRetry(resp.config)
       }
@@ -54,6 +60,12 @@ instance.interceptors.response.use(
   (error) => {
     const body = error?.response?.data
     const msg = body?.message || error?.message || '网络错误'
+    // 令牌失效/被强制登出：清理本地状态并跳回登录
+    if (error?.response?.status === 423) {
+      clearToken()
+      window.location.href = '/login?emergency=1'
+      return Promise.reject(error)
+    }
     if (error?.response?.status === 401 && getRefresh() && !error.config?.url?.includes('/auth/refresh')) {
       return refreshThenRetry(error.config)
     }

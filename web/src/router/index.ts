@@ -18,6 +18,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '注册' },
   },
   {
+    path: '/forbidden',
+    name: 'forbidden',
+    component: () => import('@/views/Forbidden.vue'),
+    meta: { title: '禁止访问', auth: true },
+  },
+  {
     path: '/',
     component: DefaultLayout,
     meta: { auth: true },
@@ -95,6 +101,9 @@ const router = createRouter({
   routes,
 })
 
+// 用户状态：0-待审核 1-正常 2-紧急安全模式 3-封禁
+const STATUS = { PENDING: 0, NORMAL: 1, EMERGENCY: 2, BANNED: 3 }
+
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (to.meta.auth) {
@@ -106,12 +115,28 @@ router.beforeEach(async (to) => {
         return '/login'
       }
     }
-    if (to.meta.admin && !auth.isAdmin) return '/push'
+    const status = auth.user?.status
+    // 异常状态：禁止进入应用内页面，强制回到登录页
+    if (status === STATUS.PENDING) return '/login?pending=1'
+    if (status === STATUS.BANNED) {
+      auth.logout()
+      return '/login?banned=1'
+    }
+    if (status === STATUS.EMERGENCY) {
+      auth.logout()
+      return '/login?emergency=1'
+    }
+    if (to.meta.admin && !auth.isAdmin) return '/forbidden'
+    // 无该页面权限：跳转到「禁止访问」页，避免重定向循环导致的空白页
     if (to.meta.perm && !auth.pageAllowed(to.meta.perm as string)) {
-      return auth.isAdmin ? '/admin/dashboard' : '/profile'
+      return '/forbidden'
     }
   }
   if ((to.name === 'login' || to.name === 'register') && auth.token) {
+    const status = auth.user?.status
+    if (status === STATUS.PENDING) return '/login?pending=1'
+    if (status === STATUS.BANNED) return '/login?banned=1'
+    if (status === STATUS.EMERGENCY) return '/login?emergency=1'
     return auth.isAdmin ? '/admin/dashboard' : '/push'
   }
   return true

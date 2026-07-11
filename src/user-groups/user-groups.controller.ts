@@ -14,10 +14,12 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard'
 import { RolesGuard } from '../common/guards/roles.guard'
 import { Roles } from '../common/decorators/roles.decorator'
 import { PERMISSIONS } from '../common/permissions/permissions'
+import { Perms } from '../common/decorators/perms.decorator'
 
 @Controller('admin/groups')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('admin')
+@Perms('api:admin:groups')
 export class UserGroupsController {
   constructor(private readonly service: UserGroupsService) {}
 

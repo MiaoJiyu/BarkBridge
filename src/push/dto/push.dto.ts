@@ -6,6 +6,7 @@ import {
   IsObject,
   MaxLength,
 } from 'class-validator'
+import { Type, Transform } from 'class-transformer'
 
 export class PushDto {
   @IsInt()
@@ -40,9 +41,13 @@ export class PushDto {
 export class HistoryQueryDto {
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   page?: number
 
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   size?: number
 }

@@ -16,6 +16,8 @@ export interface JwtPayload {
   isVirtual: number
   roles: string[]
   type: 'access' | 'refresh'
+  /** 安全版本号，与用户 securityVersion 比对，不一致即视为令牌失效 */
+  ver?: number
   jti?: string
 }
 
@@ -42,6 +44,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
     if (user.isVirtual) {
       throw new BusinessException(ErrorCode.UNAUTHORIZED, '虚拟用户不可登录')
+    }
+    // 令牌版本校验：强制登出/封禁/紧急模式/改密会使旧令牌失效
+    if (payload.ver !== undefined && payload.ver !== user.securityVersion) {
+      throw new BusinessException(ErrorCode.UNAUTHORIZED, '登录已失效，请重新登录')
+    }
+    if (user.status === UserStatus.PENDING) {
+      throw new BusinessException(ErrorCode.FORBIDDEN, '用户未审核，请联系管理员')
     }
     if (user.status === UserStatus.BANNED) {
       throw new BusinessException(ErrorCode.FORBIDDEN, '账户已被封禁，请联系管理员')

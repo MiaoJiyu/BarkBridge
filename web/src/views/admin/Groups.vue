@@ -160,7 +160,7 @@ const form = reactive({
 })
 
 const PRESETS: Record<string, { defaultEffect: 'allow' | 'deny'; permissions: Record<string, 'allow' | 'deny'> }> = {
-  pending: { defaultEffect: 'deny', permissions: { 'api:profile:edit': 'allow', 'page:profile': 'allow' } },
+  pending: { defaultEffect: 'deny', permissions: { 'api:profile:view': 'allow', 'api:profile:edit': 'allow', 'page:profile': 'allow' } },
   normal: { defaultEffect: 'allow', permissions: {} },
   admin: { defaultEffect: 'allow', permissions: {} },
 }

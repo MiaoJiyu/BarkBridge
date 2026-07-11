@@ -7,6 +7,7 @@ import {
   IsDateString,
   MaxLength,
 } from 'class-validator'
+import { Type, Transform } from 'class-transformer'
 
 export class AdminUpdateUserDto {
   @IsOptional()
@@ -63,10 +64,14 @@ export class AdminHistoryQueryDto {
 
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   page?: number
 
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   size?: number
 }
 
@@ -77,17 +82,25 @@ export class AdminUserQueryDto {
 
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   status?: number
 
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   groupId?: number
 
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   page?: number
 
   @IsOptional()
   @IsInt()
+  @Type(() => Number)
+  @Transform(({ value }) => (value === '' || value === undefined || value === null ? undefined : Number(value)))
   size?: number
 }

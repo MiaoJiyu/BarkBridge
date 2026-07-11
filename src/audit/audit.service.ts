@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { AuditLog } from './entities/audit-log.entity'
 import { ApiLog } from './entities/api-log.entity'
+import { appendLog, devLog } from '../common/logger'
 
 @Injectable()
 export class AuditService {
@@ -29,6 +30,17 @@ export class AuditService {
     } catch {
       // 审计写入失败不应影响主流程
     }
+    appendLog('audit', {
+      time: new Date().toISOString(),
+      action,
+      userId: opts.userId,
+      detail: opts.detail,
+      ip: opts.ip,
+    })
+    devLog(
+      `[audit] ${action} uid=${opts.userId ?? '-'} ip=${opts.ip ?? '-'} detail=${opts.detail ?? '-'}`,
+      '\x1b[35m',
+    )
   }
 
   async findAll(

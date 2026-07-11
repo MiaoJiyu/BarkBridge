@@ -62,6 +62,8 @@ export class BansService {
     await this.banRepo.delete({ type: BanType.USERNAME, target: user.username })
     user.status = UserStatus.NORMAL
     await this.userRepo.save(user)
+    // 解封后同样使旧令牌失效（用户需重新登录）
+    await this.usersService.bumpSecurityVersion(userId)
     return { message: '已解封' }
   }
 

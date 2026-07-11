@@ -16,6 +16,7 @@ const GROUP_PRESETS: Partial<UserGroup>[] = [
     isSystem: 1,
     defaultEffect: 'deny',
     permissions: JSON.stringify({
+      'api:profile:view': 'allow',
       'api:profile:edit': 'allow',
       'page:profile': 'allow',
     }),

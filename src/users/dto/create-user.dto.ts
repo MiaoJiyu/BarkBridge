@@ -34,6 +34,10 @@ export class CreateUserDto {
   isVirtual?: number
 
   @IsOptional()
+  @IsIn([0, 1, 2, 3])
+  status?: number
+
+  @IsOptional()
   @IsString()
   @MaxLength(255)
   note?: string

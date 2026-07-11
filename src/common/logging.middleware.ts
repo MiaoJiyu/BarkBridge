@@ -1,6 +1,7 @@
 import { Injectable, NestMiddleware } from '@nestjs/common'
 import { Request, Response, NextFunction } from 'express'
 import { AuditService } from '../audit/audit.service'
+import { appendLog, devAccessLog } from './logger'
 
 /**
  * 全局访问日志中间件：在请求链路最前端（守卫 / 封禁中间件之前）注册
@@ -31,20 +32,25 @@ export class LoggingMiddleware implements NestMiddleware {
 
     res.on('finish', () => {
       const user = (req as any).user
-      this.audit
-        .logApi({
-          userId: user?.id,
-          method,
-          path,
-          status: res.statusCode || 0,
-          latency: Date.now() - start,
-          ip: typeof ip === 'string' ? ip : undefined,
-          userAgent: typeof ua === 'string' ? ua : undefined,
-          action: `${method} ${path}`,
-        })
-        .catch(() => {
-          // 日志写入失败不影响主流程
-        })
+      const time = new Date().toISOString()
+      const entry = {
+        time,
+        method,
+        path,
+        status: res.statusCode || 0,
+        latency: Date.now() - start,
+        ip: typeof ip === 'string' ? ip : undefined,
+        userId: user?.id,
+        userAgent: typeof ua === 'string' ? ua : undefined,
+        action: `${method} ${path}`,
+      }
+      this.audit.logApi(entry).catch(() => {
+        // 日志写入失败不影响主流程
+      })
+      // 持久化到日志文件（按天滚动）
+      appendLog('access', entry)
+      // 开发模式在终端彩色打印
+      devAccessLog(entry)
     })
 
     next()

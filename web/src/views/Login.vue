@@ -51,17 +51,28 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { reactive, ref, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { User, Lock } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 
 const form = reactive({ username: '', password: '' })
 const loading = ref(false)
+
+onMounted(() => {
+  if (route.query.pending) {
+    ElMessage.warning('账号正在审核中，请等待管理员通过')
+  } else if (route.query.banned) {
+    ElMessage.error('该账号已被封禁，请联系管理员')
+  } else if (route.query.emergency) {
+    ElMessage.warning('账号处于紧急安全模式，已被强制退出，请联系管理员')
+  }
+})
 
 async function submit() {
   if (!form.username || !form.password) {

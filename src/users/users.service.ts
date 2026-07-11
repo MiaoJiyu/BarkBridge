@@ -57,7 +57,8 @@ export class UsersService {
       group: { id: dto.groupId ?? 1 } as any,
       isVirtual: dto.isVirtual ?? 0,
       note: dto.note,
-      status: UserStatus.NORMAL,
+      // 由调用方决定状态：自助注册传 PENDING，后台创建可传 NORMAL
+      status: dto.status ?? UserStatus.NORMAL,
     })
     return this.userRepo.save(user)
   }
@@ -133,13 +134,27 @@ export class UsersService {
   async setEmergencyMode(id: number, enable: boolean): Promise<SafeUser> {
     const user = await this.getOrFail(id)
     user.status = enable ? UserStatus.EMERGENCY : UserStatus.NORMAL
-    return this.toSafeUser(await this.userRepo.save(user))
+    const saved = await this.userRepo.save(user)
+    // 锁定/解锁账户后，使旧令牌失效
+    await this.bumpSecurityVersion(id)
+    return this.toSafeUser(saved)
   }
 
   async setStatus(id: number, status: number): Promise<SafeUser> {
     const user = await this.getOrFail(id)
     user.status = status
-    return this.toSafeUser(await this.userRepo.save(user))
+    const saved = await this.userRepo.save(user)
+    // 状态变更（封禁/解封等）后，使旧令牌失效
+    await this.bumpSecurityVersion(id)
+    return this.toSafeUser(saved)
+  }
+
+  /** 自增安全版本号，使该用户所有已签发的令牌失效 */
+  async bumpSecurityVersion(id: number): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { id } })
+    if (!user) return
+    user.securityVersion = (user.securityVersion || 0) + 1
+    await this.userRepo.save(user)
   }
 
   async resetPassword(id: number, newPassword: string): Promise<void> {

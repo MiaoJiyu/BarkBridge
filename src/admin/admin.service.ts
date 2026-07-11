@@ -123,6 +123,10 @@ export class AdminService {
     if (dto.isVirtual !== undefined) user.isVirtual = dto.isVirtual
     if (dto.note !== undefined) user.note = dto.note
     const saved = await this.userRepo.save(user)
+    if (dto.status !== undefined) {
+      // 状态变更（封禁/解封等）后，使旧令牌失效
+      await this.usersService.bumpSecurityVersion(id)
+    }
     await this.audit.log('admin_update_user', {
       userId: id,
       detail: JSON.stringify(dto),

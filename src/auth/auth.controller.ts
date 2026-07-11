@@ -11,6 +11,7 @@ import { RegisterDto } from './dto/register.dto'
 import { RefreshDto } from './dto/refresh.dto'
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard'
 import { CurrentUser } from '../common/decorators/current-user.decorator'
+import { Perms } from '../common/decorators/perms.decorator'
 
 @Controller('auth')
 export class AuthController {
@@ -34,6 +35,7 @@ export class AuthController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Perms('api:auth:logout')
   @Post('logout')
   async logout(
     @CurrentUser('id') userId: number,
@@ -44,6 +46,7 @@ export class AuthController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Perms('api:auth:logout')
   @Post('logout-all')
   @HttpCode(205)
   async logoutAll(@CurrentUser('id') userId: number) {

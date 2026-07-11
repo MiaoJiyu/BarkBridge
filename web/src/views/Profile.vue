@@ -243,9 +243,10 @@ async function toggleEmergency() {
     { type: 'warning' },
   )
   await userApi.setEmergency(true)
-  ElMessage.success('已开启紧急安全模式')
-  await auth.fetchProfile()
-  user.value = auth.user
+  ElMessage.success('已开启紧急安全模式，正在退出登录')
+  // 进入紧急安全模式后强制退出登录
+  auth.logout()
+  setTimeout(() => router.push('/login?emergency=1'), 600)
 }
 
 onMounted(async () => {

@@ -42,11 +42,8 @@ export const useAuthStore = defineStore('auth', {
       this.user = u
     },
     logout() {
-      try {
-        authApi.logoutAll()
-      } catch (e) {
-        // ignore
-      }
+      // 忽略服务端返回（被封禁/紧急模式时已无法登出，本地清理即可）
+      authApi.logoutAll().catch(() => {})
       clearToken()
       this.token = ''
       this.user = null

@@ -109,6 +109,14 @@
                     <el-option label="critical" value="critical" />
                   </el-select>
                 </el-form-item>
+                <el-form-item label="中断级别">
+                  <el-select v-model="adv.interruptionLevel" placeholder="默认" clearable>
+                    <el-option label="active" value="active" />
+                    <el-option label="timeSensitive" value="timeSensitive" />
+                    <el-option label="passive" value="passive" />
+                    <el-option label="critical" value="critical" />
+                  </el-select>
+                </el-form-item>
                 <el-form-item label="角标数字">
                   <el-input v-model="adv.badge" placeholder="如 1" />
                 </el-form-item>
@@ -124,9 +132,33 @@
                 <el-form-item label="跳转链接">
                   <el-input v-model="adv.url" placeholder="https://" clearable />
                 </el-form-item>
+                <el-form-item label="加密文本">
+                  <el-input v-model="adv.ciphertext" placeholder="密文（配合 key）" clearable />
+                </el-form-item>
+                <el-form-item label="图片">
+                  <el-input v-model="adv.image" placeholder="图片 URL" clearable />
+                </el-form-item>
+                <el-form-item label="视频">
+                  <el-input v-model="adv.video" placeholder="视频 URL" clearable />
+                </el-form-item>
+                <el-form-item label="呼叫">
+                  <el-input v-model="adv.call" placeholder="呼叫内容" clearable />
+                </el-form-item>
+                <el-form-item label="复制内容">
+                  <el-input v-model="adv.copy" placeholder="点击复制的文本" clearable />
+                </el-form-item>
+                <el-form-item label="分类">
+                  <el-input v-model="adv.category" placeholder="category" clearable />
+                </el-form-item>
+                <el-form-item label="语言">
+                  <el-input v-model="adv.language" placeholder="如 zh-Hans" clearable />
+                </el-form-item>
               </div>
-              <el-checkbox v-model="adv.isArchive">归档</el-checkbox>
-              <el-checkbox v-model="adv.automaticallyCopy">自动复制</el-checkbox>
+              <div class="flex flex-wrap gap-4">
+                <el-checkbox v-model="adv.isArchive">归档</el-checkbox>
+                <el-checkbox v-model="adv.automaticallyCopy">自动复制</el-checkbox>
+                <el-checkbox v-model="adv.mutableContent">可变内容</el-checkbox>
+              </div>
             </el-collapse-item>
           </el-collapse>
 
@@ -169,13 +201,22 @@ const body = ref('')
 const advancedOpen = ref<string[]>([])
 const adv = reactive({
   level: '',
+  interruptionLevel: '',
   badge: '',
   sound: '',
   icon: '',
   group: '',
   url: '',
+  ciphertext: '',
+  image: '',
+  video: '',
+  call: '',
+  copy: '',
+  category: '',
+  language: '',
   isArchive: false,
   automaticallyCopy: false,
+  mutableContent: false,
 })
 const sending = ref(false)
 const success = ref(false)
@@ -208,13 +249,22 @@ async function selectFriend(f: any) {
 function buildAdvanced() {
   const a: any = {}
   if (adv.level) a.level = adv.level
+  if (adv.interruptionLevel) a.interruptionLevel = adv.interruptionLevel
   if (adv.badge !== '') a.badge = Number(adv.badge)
   if (adv.sound) a.sound = adv.sound
   if (adv.icon) a.icon = adv.icon
   if (adv.group) a.group = adv.group
   if (adv.url) a.url = adv.url
+  if (adv.ciphertext) a.ciphertext = adv.ciphertext
+  if (adv.image) a.image = adv.image
+  if (adv.video) a.video = adv.video
+  if (adv.call) a.call = adv.call
+  if (adv.copy) a.copy = adv.copy
+  if (adv.category) a.category = adv.category
+  if (adv.language) a.language = adv.language
   if (adv.isArchive) a.isArchive = 1
   if (adv.automaticallyCopy) a.automaticallyCopy = 1
+  if (adv.mutableContent) a.mutableContent = 1
   return a
 }
 

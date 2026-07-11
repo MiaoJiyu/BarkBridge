@@ -43,6 +43,13 @@ export class User {
   @Column({ default: UserStatus.PENDING })
   status: number
 
+  /**
+   * 安全版本号：每次强制登出/封禁/紧急模式/改密时自增，
+   * 使所有已签发的 access/refresh 令牌失效，实现真正的「服务端登出」。
+   */
+  @Column({ name: 'security_version', default: 0 })
+  securityVersion: number
+
   /** 0-允许推送 1-拒绝推送 */
   @Column({ name: 'reject_push', default: 0 })
   rejectPush: number
