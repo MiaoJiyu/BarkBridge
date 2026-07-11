@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { UserGroup } from '../user-groups/entities/user-group.entity'
 import { UsersService } from '../users/users.service'
+import { User, UserStatus } from '../users/entities/user.entity'
 import { ConfigService } from '@nestjs/config'
 
 const GROUP_PRESETS: Partial<UserGroup>[] = [
@@ -82,6 +83,7 @@ export class BootstrapService {
         nickname: this.config.get<string>('admin.nickname')!,
         password: this.config.get<string>('admin.password')!,
         groupId: 3,
+        status: UserStatus.NORMAL,
       })
       console.log(`[Bootstrap] 已创建默认管理员账号: ${username}`)
     }

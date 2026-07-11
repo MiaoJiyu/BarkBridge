@@ -24,7 +24,7 @@ CREATE TABLE `user_groups` (
 
 INSERT IGNORE INTO `user_groups` (`id`, `name`, `rps`, `rpm`, `rph`, `rpd`, `is_system`, `default_effect`, `permissions`) VALUES
   (1, '待审核', -1, -1, -1, -1, 1, 'deny', '{"api:profile:edit":"allow","page:profile":"allow"}'),
-  (2, '普通用户', 1, 10, 100, 300, 1, 'allow', '{}'),
+  (2, '普通用户', 5, 30, 100, 300, 1, 'allow', '{}'),
   (3, '系统管理员', 10, -1, -1, -1, 1, 'allow', '{}');
 
 -- -------------------- 用户账户 --------------------
@@ -36,6 +36,7 @@ CREATE TABLE `users` (
   `password_hash` VARCHAR(255) NOT NULL,
   `group_id` INT NOT NULL DEFAULT 1,
   `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0-待审核 1-正常 2-紧急安全模式 3-封禁(username)',
+  `security_version` INT NOT NULL DEFAULT 0 COMMENT '安全版本号：每次强制登出/封禁/紧急模式/改密时自增，使所有已签发令牌失效',
   `reject_push` TINYINT NOT NULL DEFAULT 0 COMMENT '0-允许推送 1-拒绝推送',
   `is_virtual` TINYINT NOT NULL DEFAULT 0 COMMENT '0-普通 1-虚拟(不可登录)',
   `note` VARCHAR(255) DEFAULT NULL COMMENT '备注（管理员用）',
